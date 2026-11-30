@@ -18,7 +18,7 @@ def panel(p):
         stimuli.append(x)
     return [dict(c,protocol=f"{c['protocol']}_variant{i}",variant=i,gain=g,delay_ms=d) for i,(g,d) in enumerate(variants) for c in cases],np.concatenate(stimuli,axis=1),np.tile(mult,(2,1)),np.tile(rev,(2,1))
 
-def main():
+def main(task54=False):
     import torch,numpy as np
     source,cost,recovery,package,warm,out=map(Path,sys.argv[1:7]);out.mkdir(exist_ok=False)
     pin=f.a.n.contract(ROOT)[0]
@@ -38,6 +38,10 @@ def main():
     model.load_state_dict({k:v[3:6] for k,v in state.items()});model.eval().requires_grad_(False)
     assert all(torch.isfinite(v).all() for v in model.parameters())
     models['compact']=model
+    if task54:
+        from run_task54 import evaluate
+        evaluate(torch,p,models,out)
+        return
     before={k:f.a.n.weights_hash(v) for k,v in models.items()}
     f.a.n.p.save_json(out/'task53_freeze.json',dict(source=m,indices=[3,4,5],updates=[400,0,400],weights=before,training_updates=0,logical_states=10))
     cases,inj,mult,rev=panel(p)
